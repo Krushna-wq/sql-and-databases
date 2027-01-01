@@ -6,73 +6,203 @@ DDL (Data Definition Language) is used to create, modify and manage the structur
 
 ## 1. DDL Commands
 
-| Command | Purpose |
-|---|---|
-| `CREATE` | Creates a database object. |
-| `ALTER` | Modifies an existing database object's structure. |
-| `DROP` | Deletes a database object and its structure. |
-| `TRUNCATE` | Removes all records while preserving the table structure. |
+### CREATE
 
-### Examples
+Creates a new database or database object.
 
 ```sql
-CREATE DATABASE sql_learning;
+-- Create database
+CREATE DATABASE uptime_db;
 
+-- Create table
 CREATE TABLE students (
     student_id SERIAL PRIMARY KEY,
     name VARCHAR(50) NOT NULL
 );
+```
 
+### ALTER
+
+Modifies the structure of an existing table.
+
+```sql
+-- Add a new column
 ALTER TABLE students
 ADD COLUMN city VARCHAR(50);
+```
 
+### DROP
+
+Deletes a database object along with its structure.
+
+```sql
 DROP TABLE students;
+```
 
+### TRUNCATE
+
+Deletes all records from a table while preserving its structure.
+
+```sql
 TRUNCATE TABLE students;
 ```
 
 ## 2. SQL Data Types
 
-### Numeric Types
+### Numeric Data Types
 
-| Data Type | Purpose |
-|---|---|
-| `INT` / `INTEGER` | Stores whole numbers. |
-| `NUMERIC(p,s)` | Stores exact decimal numbers. |
-| `SERIAL` | Automatically generates sequential integer values. |
+| Data Type | Purpose | Example |
+|---|---|---|
+| `INT` / `INTEGER` | Whole numbers | `age INT` |
+| `NUMERIC(p,s)` | Exact decimal numbers | `score NUMERIC(5,2)` |
+| `SERIAL` | Auto-incrementing integer | `id SERIAL` |
 
-### Character / String Types
+```sql
+age INT,
+score NUMERIC(5,2),
+student_id SERIAL
+```
 
-| Data Type | Purpose |
-|---|---|
-| `VARCHAR(n)` | Variable-length string with a maximum length. |
-| `CHAR(n)` | Fixed-length string, padded with spaces. |
-| `TEXT` | Variable-length text without a declared length limit. |
+`NUMERIC(5,2)` means 5 total digits, with 2 digits after the decimal point.
+
+### Character / String Data Types
+
+| Data Type | Purpose | Example |
+|---|---|---|
+| `VARCHAR(n)` | Variable-length string | `name VARCHAR(50)` |
+| `CHAR(n)` | Fixed-length string | `code CHAR(10)` |
+| `TEXT` | Variable-length text | `description TEXT` |
+
+```sql
+name VARCHAR(50),
+phone_number CHAR(10),
+description TEXT
+```
 
 ### Other Data Types
 
-| Data Type | Purpose |
-|---|---|
-| `BOOLEAN` | Stores TRUE or FALSE. |
-| `DATE` | Stores calendar dates. |
-| `TIME` | Stores time of day. |
-| `TIMESTAMP` | Stores date and time. |
-| `TIMESTAMPTZ` | Stores a timestamp with time-zone awareness. |
+| Data Type | Purpose | Example |
+|---|---|---|
+| `BOOLEAN` | True or False | `is_active BOOLEAN` |
+| `DATE` | Calendar date | `created_date DATE` |
+| `TIME` | Time of day | `start_time TIME` |
+| `TIMESTAMP` | Date and time | `created_at TIMESTAMP` |
+| `TIMESTAMPTZ` | Timestamp with time-zone awareness | `created_at TIMESTAMPTZ` |
+
+```sql
+is_active BOOLEAN,
+created_date DATE,
+start_time TIME,
+created_at TIMESTAMP,
+updated_at TIMESTAMPTZ
+```
 
 ## 3. SQL Constraints
 
-Constraints enforce rules on data stored in a table.
+Constraints enforce rules on the data stored in a table.
 
-| Constraint | Purpose |
-|---|---|
-| `PRIMARY KEY` | Uniquely identifies each row and cannot be NULL. |
-| `NOT NULL` | Prevents NULL values in a column. |
-| `UNIQUE` | Prevents duplicate non-NULL values by default. |
-| `CHECK` | Ensures values satisfy a specified condition. |
-| `DEFAULT` | Provides a value when one is not explicitly supplied. |
-| `FOREIGN KEY` | Establishes a relationship with another table and enforces referential integrity. |
+### PRIMARY KEY
 
-## 4. Adding and Removing Constraints
+Uniquely identifies each row. Cannot contain NULL or duplicate values.
+
+```sql
+student_id SERIAL PRIMARY KEY
+```
+
+### NOT NULL
+
+Prevents a column from containing NULL values.
+
+```sql
+first_name VARCHAR(50) NOT NULL
+```
+
+### UNIQUE
+
+Prevents duplicate non-NULL values by default.
+
+```sql
+email VARCHAR(100) UNIQUE
+```
+
+### CHECK
+
+Ensures that values satisfy a specified condition.
+
+**Important:** Write the condition inside parentheses.
+
+```sql
+-- Age must be greater than 12
+age INT CHECK (age > 12);
+
+-- Score must be between 0 and 100
+score NUMERIC(5,2)
+CHECK (score >= 0 AND score <= 100);
+
+-- Status must match one of the allowed values
+current_status VARCHAR(20)
+CHECK (current_status IN ('active', 'graduated', 'dropped_out'));
+```
+
+### DEFAULT
+
+Automatically provides a value when one is not explicitly supplied.
+
+```sql
+current_status VARCHAR(20) DEFAULT 'active',
+
+is_active BOOLEAN DEFAULT TRUE,
+
+enrollment_date DATE DEFAULT CURRENT_DATE,
+
+created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+```
+
+## 4. INSERT INTO
+
+Used to insert new records into a table.
+
+### Insert a single record
+
+```sql
+INSERT INTO students (first_name, email, age)
+VALUES ('John', 'john@example.com', 22);
+```
+
+### Insert multiple records
+
+```sql
+INSERT INTO students (first_name, email, age)
+VALUES
+('John', 'john@example.com', 22),
+('Alex', 'alex@example.com', 24);
+```
+
+### Insert records using DEFAULT values
+
+```sql
+INSERT INTO students (first_name, email)
+VALUES ('John', 'john@example.com');
+```
+
+Columns with DEFAULT values automatically receive their default values when omitted.
+
+## 5. SELECT
+
+Used to retrieve records from a table.
+
+```sql
+-- Retrieve all columns
+SELECT * FROM students;
+
+-- Retrieve specific columns
+SELECT first_name, email FROM students;
+
+-- Check the current database
+SELECT current_database();
+```
+
+## 6. ALTER TABLE – Adding and Removing Constraints
 
 ### ADD CONSTRAINT
 
@@ -93,47 +223,84 @@ ALTER TABLE submissions
 DROP CONSTRAINT check_link_format;
 ```
 
-## 5. Foreign Keys and Referential Actions
+## 7. FOREIGN KEY and REFERENCES
 
-### REFERENCES
-
-A foreign key references a key in another table.
+A FOREIGN KEY establishes a relationship between two tables and enforces referential integrity.
 
 ```sql
-student_id INT REFERENCES students(student_id)
+CREATE TABLE submissions (
+    submission_id SERIAL PRIMARY KEY,
+
+    student_id INT
+    REFERENCES students(student_id),
+
+    assignment_id INT
+    REFERENCES assignments(assignment_id)
+);
 ```
 
-### ON DELETE CASCADE
+- `student_id` references `students(student_id)`.
+- `assignment_id` references `assignments(assignment_id)`.
+
+## 8. ON DELETE CASCADE
 
 Automatically deletes associated child records when the referenced parent record is deleted.
 
 ```sql
-student_id INT
-REFERENCES students(student_id)
-ON DELETE CASCADE
+CREATE TABLE submissions (
+    submission_id SERIAL PRIMARY KEY,
+
+    student_id INT
+    REFERENCES students(student_id)
+    ON DELETE CASCADE,
+
+    assignment_id INT
+    REFERENCES assignments(assignment_id)
+    ON DELETE CASCADE
+);
 ```
 
-## 6. Composite UNIQUE Constraint
+## 9. Composite UNIQUE Constraint
 
-Ensures that a combination of multiple column values is unique.
+Ensures that a combination of multiple columns contains no duplicate combinations.
 
 ```sql
-UNIQUE (student_id, assignment_id)
+CREATE TABLE submissions (
+    submission_id SERIAL PRIMARY KEY,
+
+    student_id INT REFERENCES students(student_id),
+
+    assignment_id INT REFERENCES assignments(assignment_id),
+
+    UNIQUE (student_id, assignment_id)
+);
 ```
 
-Example: A student can submit an assignment only once, while different students can submit the same assignment.
+A student can submit different assignments, but the same student cannot submit the same assignment twice.
 
 ---
 
-## Learning Status
+## Learning Checklist
 
-- [x] DDL commands
-- [x] SQL data types
+- [x] Introduction to DDL
+- [x] CREATE DATABASE
 - [x] CREATE TABLE
-- [x] SQL constraints
 - [x] ALTER TABLE
-- [x] ADD CONSTRAINT and DROP CONSTRAINT
+- [x] DROP TABLE
+- [x] TRUNCATE TABLE
+- [x] Numeric Data Types
+- [x] Character / String Data Types
+- [x] Other Data Types
+- [x] SERIAL
+- [x] PRIMARY KEY
+- [x] NOT NULL
+- [x] UNIQUE
+- [x] CHECK
+- [x] DEFAULT
+- [x] INSERT INTO
+- [x] SELECT
+- [x] ADD CONSTRAINT
+- [x] DROP CONSTRAINT
 - [x] FOREIGN KEY and REFERENCES
 - [x] ON DELETE CASCADE
-- [x] Composite UNIQUE constraint
-
+- [x] Composite UNIQUE Constraint
