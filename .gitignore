@@ -1,0 +1,21 @@
+
+.env
+.env.*
+!.env.example
+
+# Database backups
+*.sql.gz
+*.dump
+*.backup
+
+# PostgreSQL local data
+pgdata/
+postgres-data/
+
+# Editor settings
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
