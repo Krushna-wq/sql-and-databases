@@ -140,3 +140,6 @@ INSERT INTO monitor_checks
 (monitor_id, checked_at, status_code, response_time_ms)
 VALUES
 (1, '2027-01-01 10:00:00', 500, 300);
+
+
+--

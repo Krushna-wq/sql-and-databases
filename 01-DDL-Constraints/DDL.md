@@ -282,6 +282,7 @@ A student can submit different assignments, but the same student cannot submit t
 
 ## Learning Checklist
 
+
 - [x] Introduction to DDL
 - [x] CREATE DATABASE
 - [x] CREATE TABLE
